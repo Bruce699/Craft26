@@ -5,11 +5,212 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>html, body, #root { background: #0F0F0F; }</style>
     <link rel="icon" type="image/png" href="/internet-design-long-feed/favicon.png" />
-    <title>Craft26</title>
-    <script type="module" crossorigin src="/internet-design-long-feed/assets/index-zeNcwEDW.js"></script>
-    <link rel="stylesheet" crossorigin href="/internet-design-long-feed/assets/index-DZY_VSC7.css">
-  </head>
+    <title>Craft26 — Internet Design V1</title>
+    <script type="module" crossorigin src="/internet-design-long-feed/assets/index-2ace28db6273.js"></script>
+    <link rel="stylesheet" crossorigin href="/internet-design-long-feed/assets/index-7feb7d11e918.css">
+  <style>
+  ::selection, #main ::selection { background-color: #fff; color: #000; }
+  #root:has(.stone-long-feed) { isolation: auto; }
+  .stone-long-feed__arrowhead svg { transform: none; }
+  .floating-glass-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(var(--caption-card-width, 100vw) * 0.6);
+    gap: 4px;
+    padding: 0 10px 10px;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    animation: none;
+  }
+  .floating-glass-panel--leaving { animation: glass-panel-leave 180ms ease both; }
+  :is(.work-grid-card, .video-card).has-corner-caption::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(100%, 164px);
+    border-bottom-left-radius: inherit;
+    border-bottom-right-radius: inherit;
+    background: rgb(0 0 0 / 56%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    mask-image: linear-gradient(to top, black 30%, transparent);
+    animation: corner-caption-in 180ms ease-out both;
+    pointer-events: none;
+  }
+  @keyframes corner-caption-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.work-grid-card, .video-card).has-corner-caption::before,
+    .floating-glass-panel--leaving { animation: none; }
+  }
+  .floating-glass-panel .floating-glass-panel__date {
+    grid-row: 1;
+    margin-top: 0;
+    color: rgb(255 255 255 / 50%);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .floating-glass-panel .floating-glass-panel__title {
+    grid-row: 2;
+    font-size: clamp(13px, 3.7vw, var(--panel-title-size));
+  }
+  .stone-long-feed .work-grid-page--v3 .nav-pill--glass {
+    z-index: 2147483646;
+    overflow: visible;
+    width: min(201px, calc(100% - 16px));
+    height: auto;
+    min-height: 0;
+    padding: 6px 14px 8px;
+    gap: 30px;
+    font-size: 14px;
+    line-height: 13px;
+  }
+  .stone-long-feed .work-grid-page--v3 .nav-pill--glass > a {
+    padding: 16px 15px;
+    margin: -16px -15px;
+    outline-offset: -8px;
+  }
+  .work-grid-card__screen-light,
+  .work-grid-card__screen-light * { pointer-events: none !important; }
+  .work-grid-interview-link {
+    position: relative;
+    display: block;
+  }
+  .work-grid-interview-link:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+  }
+  .work-grid-cases a.work-grid-card__link::after,
+  .work-grid-interview-link::after,
+  .portfolio-cursor-tag {
+    padding: 18px 18px 16px;
+    border-radius: 8px;
+    background: #fff;
+    color: #000;
+    font: 400 18px/1.25 'TWK Lausanne', system-ui, sans-serif;
+    pointer-events: none;
+  }
+  .work-grid-cases a.work-grid-card__link::after,
+  .work-grid-interview-link::after {
+    position: absolute;
+    z-index: 2;
+    top: 16px;
+    right: 16px;
+    opacity: 0;
+  }
+  .work-grid-cases a.work-grid-card__link::after {
+    content: "View Project";
+  }
+  .work-grid-cases a.work-grid-card__link::after,
+  .work-grid-interview-link::after,
+  .portfolio-cursor-tag,
+  .work-grid-card[data-project="google-store"]::after {
+    padding: 6px 14px 8px;
+    font: 400 14px/13px 'Roboto Flex', system-ui, sans-serif;
+  }
+  .portfolio-cursor-tag {
+    position: fixed;
+    z-index: 2147483645;
+    translate: 0 -50%;
+    transform-origin: left center;
+    white-space: nowrap;
+  }
+  .portfolio-cursor-tag:not([hidden]) {
+    display: block;
+    animation: cursor-tag-enter 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes cursor-tag-enter {
+    from { opacity: 0; filter: blur(6px); scale: 0.8; }
+    to { opacity: 1; filter: blur(0); scale: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .portfolio-cursor-tag:not([hidden]) { animation: none; }
+  }
+  .work-grid-interview-link::after { content: "View Interview"; }
+  body:has(.portfolio-cursor-tag[hidden]) .work-grid-cases a.work-grid-card__link:focus-visible::after,
+  body:has(.portfolio-cursor-tag[hidden]) .work-grid-interview-link:focus-visible::after { opacity: 1; }
+  @media (hover: none) {
+    .work-grid-interview-link::after { opacity: 1; }
+  }
+  .work-grid-card[data-project="google-store"]::after,
+  .portfolio-cursor-tag[data-kind="coming-soon"] {
+    border-radius: 8px;
+    background: #fff;
+    color: #737373;
+    pointer-events: none;
+  }
+  .work-grid-card[data-project="google-store"]::after {
+    content: "Coming soon";
+    position: absolute;
+    z-index: 3;
+    left: 16px;
+    bottom: 16px;
+    opacity: 0;
+  }
+  body:has(.portfolio-cursor-tag[hidden]) .work-grid-card[data-project="google-store"]:has(:focus-visible)::after {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .work-grid-card[data-project="google-store"]::after { opacity: 1; }
+  }
+</style></head>
   <body>
     <div id="root"></div>
-  </body>
+  
+  <span class="portfolio-cursor-tag" aria-hidden="true" hidden>View Project</span>
+  <script type="module">
+    const tag = document.querySelector('.portfolio-cursor-tag')
+    const cardLink = '.work-grid-cases a.work-grid-card__link'
+    const comingSoonCard = '.work-grid-cases .work-grid-card[data-project="google-store"]'
+    const interviewLink = '.work-grid-interview-link'
+    const labels = { 'coming-soon': 'Coming soon', project: 'View Project', interview: 'View Interview' }
+    let pointer
+
+    function hideTag() {
+      pointer = undefined
+      tag.hidden = true
+    }
+
+    function placeTag() {
+      if (!pointer) return
+      const target = document.elementFromPoint(pointer.clientX, pointer.clientY)
+      const cursor = document.querySelector('.stone-long-feed--arrowhead .stone-long-feed__arrowhead svg')
+      const kind = target?.closest(comingSoonCard) ? 'coming-soon'
+        : target?.closest(cardLink) ? 'project'
+        : target?.closest(interviewLink) ? 'interview' : null
+      if (!kind || !cursor) {
+        tag.hidden = true
+        return
+      }
+      if (tag.dataset.kind !== kind) {
+        tag.dataset.kind = kind
+        tag.textContent = labels[kind]
+      }
+      const bounds = cursor.getBoundingClientRect()
+      tag.style.left = (bounds.right + 4) + 'px'
+      tag.style.top = (bounds.top + bounds.height / 2 + 2) + 'px'
+      tag.hidden = false
+    }
+
+    document.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse') {
+        hideTag()
+        return
+      }
+      pointer = event
+      placeTag()
+    }, { passive: true })
+    document.documentElement.addEventListener('pointerleave', hideTag)
+    window.addEventListener('blur', hideTag)
+    window.addEventListener('scroll', placeTag, { passive: true })
+  </script>
+</body>
 </html>
