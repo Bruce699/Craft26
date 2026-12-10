@@ -8,6 +8,10 @@
     {
       "source": "/internet-design",
       "destination": "/internet-design-long-feed/index.html"
+    },
+    {
+      "source": "/milton-glaser",
+      "destination": "/milton-glaser/index.html"
     }
   ]
 }
