@@ -5,7 +5,23 @@
   const fallback=reader.querySelector('#paper-fallback'), status=reader.querySelector('#position');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let n=0, turn=null, renderer=null, frame=0, fallbackMode=false;
-  const camera = (opened=P.config(n,turn).opened) => P.camera(reader.clientWidth,reader.clientHeight,opened);
+  const zoom=window.ZineZoom(reader,view=>{
+    fallback.style.setProperty('--zoom',view.scale);
+    fallback.style.setProperty('--pan-x',view.x+'px');
+    fallback.style.setProperty('--pan-y',view.y+'px');
+    invalidate();
+  },cancelHeldPage,()=>{
+    const {opened}=P.config(n,turn);
+    const cam=P.camera(reader.clientWidth,reader.clientHeight,opened);
+    const open=P.clamp(Math.min(opened,P.leaves-opened));
+    return {width:(1+P.smooth(open))*cam.scale,height:P.H*cam.scale};
+  });
+  function camera(opened=P.config(n,turn).opened) {
+    const cam=P.camera(reader.clientWidth,reader.clientHeight,opened);
+    cam.scale*=zoom.view.scale;
+    cam.offsetX=zoom.view.x; cam.offsetY=zoom.view.y;
+    return cam;
+  }
   function invalidate() { if (!frame) frame=requestAnimationFrame(tick); }
   function describe() {
     const position=n===0 ? 'Front cover, page 1' : n===P.leaves ? 'Back cover, page '+P.pageCount :
@@ -30,7 +46,14 @@
     audio.rubAt(0); audio.flutter(completed?.40:.21,true);
     turn=null;
     if (renderer) renderer.prepare(n); else fallbackPages();
+    if (zoom.view.scale>1) zoom.resize();
     describe();
+  }
+  function cancelHeldPage() {
+    if (!turn || turn.landing) return;
+    turn=null; audio.rubAt(0); reader.style.cursor='';
+    if (fallbackMode) fallbackPages();
+    invalidate();
   }
   function tick(time) {
     frame=0;
@@ -95,10 +118,18 @@
     invalidate();
   }
   function hit(x,y) {
-    const cam=camera(), ny=(cam.height/2-y)/cam.scale;
+    if (fallbackMode) {
+      const rect=fallback.getBoundingClientRect();
+      if (x<rect.left || x>rect.right || y<rect.top || y>rect.bottom) return null;
+      const u=(x-rect.left)/rect.width;
+      const localX=n===0?u:n===P.leaves?u-1:2*u-1;
+      if (Math.abs(localX)<.012) return null;
+      return {side:localX<0?-1:1,s:P.clamp(Math.abs(localX),.04,1),v:1-(y-rect.top)/rect.height};
+    }
+    const cam=camera(), ny=(cam.height/2+cam.offsetY-y)/cam.scale;
     const worldY=P.clamp(ny/.99756,-P.H/2,P.H/2);
     const w=1-(.033*.99756-worldY*.06976)/6.5;
-    const localX=(x-cam.width/2)/cam.scale*w+cam.center;
+    const localX=(x-cam.width/2-cam.offsetX)/cam.scale*w+cam.center;
     if (Math.abs(ny)>P.H*.515 || Math.abs(localX)>1.025 || Math.abs(localX)<.012) return null;
     const side=localX<0?-1:1;
     if ((side<0 && n===0) || (side>0 && n===P.leaves)) return null;
@@ -167,7 +198,7 @@
   }
   reader.addEventListener('dragstart',e=>e.preventDefault());
   reader.addEventListener('pointerdown',e=>{
-    if (turn || !e.isPrimary || e.button!==0) return;
+    if (turn || zoom.gesturing || !e.isPrimary || e.button!==0) return;
     const target=hit(e.clientX,e.clientY); if (!target) return;
     reader.classList.remove('keyboard'); audio.init(); reader.focus({preventScroll:true});
     start(target.side,target.s,target.v,e.pointerId,e.clientX,e.clientY,e.pointerType);
@@ -194,6 +225,8 @@
   window.addEventListener('keydown',e=>{
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     reader.classList.add('keyboard');
+    if (zoom.key(e.key)) {e.preventDefault(); return;}
+    if (zoom.gesturing) return;
     if (e.key.toLowerCase()==='m' && !e.repeat) {
       audio.init(); const muted=audio.toggle(); status.textContent=muted?'Paper sound muted.':'Paper sound on.'; return;
     }
@@ -212,6 +245,6 @@
     renderer=window.ZineRenderer.create(canvas,invalidate); renderer.prepare(n);
   } catch { useFallback(); }
   describe();
-  new ResizeObserver(invalidate).observe(reader);
+  new ResizeObserver(()=>zoom.resize()).observe(reader);
   invalidate();
 })();

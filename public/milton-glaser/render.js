@@ -9,6 +9,7 @@ window.ZineRenderer = (() => {
     varying vec3 vWorld, vNormal;
     varying vec2 vUV;
     uniform vec3 uCamera;
+    uniform vec2 uScreenOffset;
     uniform float uLightView;
     void main() {
       vWorld = aPosition; vNormal = aNormal; vUV = aUV;
@@ -19,6 +20,7 @@ window.ZineRenderer = (() => {
         float w = 1. - depth / 6.5;
         gl_Position = vec4((aPosition.x - uCamera.x) * uCamera.y,
           (aPosition.y * .99756 + aPosition.z * .06976) * uCamera.z, -depth * .50, w);
+        gl_Position.xy += uScreenOffset * w;
       }
     }`;
   const caster = `
@@ -112,7 +114,7 @@ window.ZineRenderer = (() => {
       if (!gl.getProgramParameter(id,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(id));
       gl.deleteShader(vs); gl.deleteShader(fs);
       const uniforms = {};
-      for (const name of ['uCamera','uLightView','uFront','uBack','uShadow','uKind','uMoving','uGutter','uExtent','uCasting']) {
+      for (const name of ['uCamera','uScreenOffset','uLightView','uFront','uBack','uShadow','uKind','uMoving','uGutter','uExtent','uCasting']) {
         uniforms[name] = gl.getUniformLocation(id,name);
       }
       return {id, ...uniforms};
@@ -278,6 +280,7 @@ window.ZineRenderer = (() => {
       gl.clearColor(1,1,1,1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(artPass.id); gl.uniform1f(artPass.uLightView,0);
       gl.uniform3f(artPass.uCamera,cam.center,cam.scale*2/cam.width,cam.scale*2/cam.height);
+      gl.uniform2f(artPass.uScreenOffset,2*(cam.offsetX ?? 0)/cam.width,-2*(cam.offsetY ?? 0)/cam.height);
       gl.uniform1i(artPass.uFront,0); gl.uniform1i(artPass.uBack,1); gl.uniform1i(artPass.uShadow,2);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,shadowTex);
       gl.uniform1f(artPass.uCasting,leaf?1:0);

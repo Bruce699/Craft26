@@ -60,8 +60,8 @@ window.ZinePaper = (() => {
   function project(x, y, z, cam) {
     const depth = z * .99756 - y * .06976;
     const w = 1 - depth / 6.5;
-    return { x:cam.width / 2 + (x - cam.center) * cam.scale / w,
-             y:cam.height / 2 - (y * .99756 + z * .06976) * cam.scale / w };
+    return { x:cam.width / 2 + (cam.offsetX ?? 0) + (x - cam.center) * cam.scale / w,
+             y:cam.height / 2 + (cam.offsetY ?? 0) - (y * .99756 + z * .06976) * cam.scale / w };
   }
   function heldPoint(turn,n) {
     return sheetPoint(turn.sGrip,turn.grip,bendPose(turn,n));

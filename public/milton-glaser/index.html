@@ -9,18 +9,19 @@
   <meta name="description" content="A digital edition of the Milton Glaser zine. Pick up a corner to turn the page.">
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="pages/01.webp">
-  <link rel="stylesheet" href="book.css">
+  <link rel="stylesheet" href="book.css?v=6c88e57453">
 </head>
 <body>
   <main id="reader" tabindex="0" aria-label="Milton Glaser zine" aria-roledescription="interactive book" aria-describedby="instructions">
-    <p id="instructions" class="sr-only">Drag a page by its edge or corner and hold it to explore the paper. Click or tap a page, or use the left and right arrow keys, to turn it. Press M to toggle the paper sound.</p>
+    <p id="instructions" class="sr-only">Drag a page by its edge or corner and hold it to explore the paper. Tap a page or use the arrow keys to turn it. Pinch to zoom and slide two fingers to pan. With a mouse, use Control and the scroll wheel to zoom. The plus and minus keys zoom, and 0 fits the book to the screen. Press M to toggle the paper sound.</p>
     <div id="paper-fallback" aria-hidden="true"><img src="pages/01.webp" alt="" draggable="false"></div>
     <canvas aria-hidden="true"></canvas>
     <p id="position" class="sr-only" aria-live="polite" aria-atomic="true">Front cover.</p>
   </main>
-  <script src="paper.js?v=ca5780fad9" defer></script>
-  <script src="render.js?v=15d5e14f0d" defer></script>
+  <script src="paper.js?v=51aaaff954" defer></script>
+  <script src="render.js?v=b04bf3ba3f" defer></script>
   <script src="sound.js?v=5cb854e049" defer></script>
-  <script src="reader.js?v=c67596a867" defer></script>
+  <script src="zoom.js?v=45096ba2b5" defer></script>
+  <script src="reader.js?v=32abcd0cf7" defer></script>
 </body>
 </html>
