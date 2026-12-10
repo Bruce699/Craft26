@@ -86,9 +86,10 @@
     }
     fallback.append(sheet);
   }
-  function start(side,sGrip,grip,pointer,x,y) {
+  function start(side,sGrip,grip,pointer,x,y,pointerType) {
     const now=performance.now();
     turn={side,p:0,skew:(grip-.5)*.95,sGrip,grip,pointer,velocity:0,x0:x,y0:y,
+      inputX:x,inputY:y,holdRadius:pointerType==='touch'?3.5:3,
       moved:false,last:now,lastMotion:now,startScale:camera(n).scale,snapped:false,landing:null};
     if (fallbackMode) fallbackTurn();
     invalidate();
@@ -105,34 +106,44 @@
   }
   function dragTo(x,y,now) {
     const t=turn;
-    if (!t.moved && Math.hypot(x-t.x0,y-t.y0)<3) return;
+    const travel=Math.hypot(x-t.inputX,y-t.inputY);
+    if (travel<t.holdRadius) return;
     t.moved=true;
+    t.inputX=x; t.inputY=y;
     const dx=(x-t.x0)/t.startScale, dy=(t.y0-y)/t.startScale;
     const camAt=p=>camera(n+t.side*p);
     const rest=P.project(...P.restPoint(t.side,t.side>0?P.leaves-n:n,t.sGrip,t.grip),camAt(0));
     const wantedX=rest.x+dx*t.startScale, wantedY=rest.y-dy*t.startScale;
     const preferredSkew=P.clamp((t.grip-.5)*.95-dy*1.40,-.82,.82);
+    // Several curls can put the gripped point at the same screen coordinate.
+    // A small hand movement should continue the existing fold.
+    const travelInPageWidths=travel/t.startScale;
+    const pRange=Math.min(1,3.2*travelInPageWidths);
+    const skewRange=Math.min(1.64,4.5*travelInPageWidths);
+    const minP=P.clamp(t.p-pRange), maxP=P.clamp(t.p+pRange);
+    const minSkew=Math.max(-.82,t.skew-skewRange), maxSkew=Math.min(.82,t.skew+skewRange);
     let best={cost:Infinity,p:t.p,skew:t.skew};
     function tryPose(p,skew,cam) {
       const candidate={...t,p,skew};
       const tip=P.project(...P.heldPoint(candidate,n),cam);
       const ex=(tip.x-wantedX)/t.startScale, ey=(tip.y-wantedY)/t.startScale;
       const distance=ex*ex+ey*ey*.65;
-      const cost=distance+.022*(skew-preferredSkew)**2+.0015*(p-t.p)**2;
+      const cost=distance+.022*(skew-preferredSkew)**2+.0015*(p-t.p)**2+.006*(skew-t.skew)**2;
       if (cost<best.cost) best={cost,p,skew};
     }
     // Fit only poses the sheet can physically reach. An unreachable pointer
     // stops the hand at the nearest pose without lengthening the paper.
+    tryPose(t.p,t.skew,camAt(t.p));
     for (let i=0;i<=16;i++) {
-      const p=i/16, cam=camAt(p);
-      tryPose(p,preferredSkew,cam);
-      for (let j=-4;j<=4;j++) tryPose(p,j*.20,cam);
+      const p=P.mix(minP,maxP,i/16), cam=camAt(p);
+      tryPose(p,P.clamp(preferredSkew,minSkew,maxSkew),cam);
+      for (let j=0;j<=8;j++) tryPose(p,P.mix(minSkew,maxSkew,j/8),cam);
     }
     for (const step of [.019,.005,.0013]) {
       const center=best;
       for (let i=-2;i<=2;i++) {
-        const p=P.clamp(center.p+i*step), cam=camAt(p);
-        for (let j=-2;j<=2;j++) tryPose(p,P.clamp(center.skew+j*step*3,-.82,.82),cam);
+        const p=P.clamp(center.p+i*step,minP,maxP), cam=camAt(p);
+        for (let j=-2;j<=2;j++) tryPose(p,P.clamp(center.skew+j*step*3,minSkew,maxSkew),cam);
       }
     }
     const elapsed=Math.max(.009,(now-t.last)/1000);
@@ -159,7 +170,7 @@
     if (turn || !e.isPrimary || e.button!==0) return;
     const target=hit(e.clientX,e.clientY); if (!target) return;
     reader.classList.remove('keyboard'); audio.init(); reader.focus({preventScroll:true});
-    start(target.side,target.s,target.v,e.pointerId,e.clientX,e.clientY);
+    start(target.side,target.s,target.v,e.pointerId,e.clientX,e.clientY,e.pointerType);
     reader.setPointerCapture(e.pointerId); reader.style.cursor='grabbing';
   });
   reader.addEventListener('pointermove',e=>{
